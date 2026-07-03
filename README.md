@@ -2,6 +2,9 @@
 
 集中管理创作者:汇总 Google 表单回复、整段粘贴自动识别录入、统计与查询。
 
+<!-- deployed on Vercel -->
+
+
 ## 技术栈
 
 Next.js 16 (App Router) · TypeScript · Tailwind 4 · Drizzle ORM + Supabase(Postgres) · TanStack Table · Recharts · googleapis
