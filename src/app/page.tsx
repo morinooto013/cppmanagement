@@ -1,65 +1,59 @@
-import Image from "next/image";
+import { getStats } from "@/lib/data";
+import LevelChart from "@/components/StatsCharts";
 
-export default function Home() {
+export default async function DashboardPage() {
+  const stats = await getStats();
+
+  const levelMeta: Record<string, { label: string; className: string }> = {
+    L1: { label: "L1 Pioneer", className: "text-sky-600" },
+    L2: { label: "L2 Vanguard", className: "text-indigo-600" },
+    L3: { label: "L3 Elite", className: "text-violet-600" },
+    L4: { label: "L4 Legend", className: "text-amber-600" },
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="space-y-8">
+      <h1 className="text-2xl font-semibold">仪表盘</h1>
+
+      {/* 有效总数 + 各等级 */}
+      <div className="grid grid-cols-5 gap-4">
+        <div className="bg-gray-900 text-white rounded-xl p-6">
+          <p className="text-sm text-gray-300">有效创作者</p>
+          <p className="text-3xl font-bold mt-1">{stats.validTotal}</p>
+          <p className="text-xs text-gray-400 mt-1">L1–L4 合计</p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        {(["L1", "L2", "L3", "L4"] as const).map((lv) => (
+          <div key={lv} className="bg-white rounded-xl border border-gray-200 p-6">
+            <p className={`text-sm font-medium ${levelMeta[lv].className}`}>{levelMeta[lv].label}</p>
+            <p className="text-3xl font-bold mt-1">{stats.byLevel[lv]}</p>
+          </div>
+        ))}
+      </div>
+
+      <p className="text-sm text-gray-500">
+        全部记录 {stats.total} 条,其中 {stats.excluded} 条为 × 或无等级(不计入有效总数)。
+      </p>
+
+      {/* 等级分布图 */}
+      <LevelChart
+        byLevel={(["L1", "L2", "L3", "L4"] as const).map((lv) => ({
+          name: levelMeta[lv].label,
+          value: stats.byLevel[lv],
+        }))}
+      />
+
+      {/* 最近新增 */}
+      <section>
+        <h2 className="text-base font-medium mb-3">最近新增</h2>
+        <div className="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100">
+          {stats.recent.map((c) => (
+            <div key={c.id} className="flex items-center justify-between px-5 py-3">
+              <p className="font-medium">{c.name ?? "-"}</p>
+              <span className="text-sm text-gray-500">{c.status ?? "-"}</span>
+            </div>
+          ))}
         </div>
-      </main>
+      </section>
     </div>
   );
 }

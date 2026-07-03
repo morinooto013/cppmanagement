@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# 真实创作者数据(含邮箱/社媒),不入库
+*.csv
